@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpamShield — Email Spam Classifier</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="page">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◆</span>
+        <span class="brand-name">SpamShield</span>
+      </div>
+      <div class="model-tag" id="modelTag">
+        {% if summary %}
+          Model in use: <strong>{{ summary.best_model }}</strong>
+        {% else %}
+          Model not trained
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="hero">
+        <h1>Is this email <span class="accent">spam</span>, or safe?</h1>
+        <p class="sub">Paste the subject and body of any email below. A Naive Bayes / SVM model trained on TF-IDF features will classify it instantly — right here, no data leaves this page.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-col">
+          <label for="emailInput" class="field-label">Email content</label>
+          <textarea id="emailInput" placeholder="Paste an email here, e.g.
+
+Dear Winner, you have been selected to receive a FREE iPhone! Click here to claim now: http://claim-prize-now.win"></textarea>
+
+          <div class="button-row">
+            <button id="classifyBtn" class="btn-primary">Check email</button>
+            <button id="sampleSpamBtn" class="btn-ghost">Try spam sample</button>
+            <button id="sampleHamBtn" class="btn-ghost">Try normal sample</button>
+          </div>
+        </div>
+
+        <div class="panel-col result-col">
+          <label class="field-label">Result</label>
+          <div id="resultBox" class="result-box result-empty">
+            <span class="result-placeholder">Result will appear here</span>
+          </div>
+
+          {% if summary %}
+          <div class="stats">
+            <div class="stats-title">Model performance on held-out test data</div>
+            <div class="stats-grid">
+              <div class="stat-card {% if summary.best_model == 'Naive Bayes' %}stat-active{% endif %}">
+                <div class="stat-name">Naive Bayes</div>
+                <div class="stat-row"><span>Accuracy</span><span>{{ (summary.naive_bayes.accuracy * 100) | round(1) }}%</span></div>
+                <div class="stat-row"><span>F1 Score</span><span>{{ (summary.naive_bayes.f1 * 100) | round(1) }}%</span></div>
+              </div>
+              <div class="stat-card {% if summary.best_model != 'Naive Bayes' %}stat-active{% endif %}">
+                <div class="stat-name">SVM</div>
+                <div class="stat-row"><span>Accuracy</span><span>{{ (summary.svm.accuracy * 100) | round(1) }}%</span></div>
+                <div class="stat-row"><span>F1 Score</span><span>{{ (summary.svm.f1 * 100) | round(1) }}%</span></div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="how">
+        <div class="how-item">
+          <span class="how-num">01</span>
+          <div>
+            <div class="how-title">Clean &amp; vectorize</div>
+            <div class="how-text">Email text is converted into TF-IDF features, weighing words by how distinctive they are.</div>
+          </div>
+        </div>
+        <div class="how-item">
+          <span class="how-num">02</span>
+          <div>
+            <div class="how-title">Classify</div>
+            <div class="how-text">A Naive Bayes / SVM model, trained on labeled spam &amp; ham emails, predicts the class.</div>
+          </div>
+        </div>
+        <div class="how-item">
+          <span class="how-num">03</span>
+          <div>
+            <div class="how-title">Score</div>
+            <div class="how-text">A confidence percentage tells you how sure the model is about its decision.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Built with scikit-learn (Naive Bayes &amp; SVM) + Flask
+    </footer>
+  </div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
